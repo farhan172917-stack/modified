@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Connect - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>Campus Connect</h1>
+                <p>Student Management System</p>
+            </div>
+            
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="showTab('student')">Student Login</button>
+                <button class="tab-btn" onclick="showTab('admin')">Admin Login</button>
+            </div>
+
+            <!-- Student Login Form -->
+            <form id="studentLoginForm" class="login-form active">
+                <h2>Student Login</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="studentUsername" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="studentPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login as Student</button>
+                <div id="studentError" class="error-msg"></div>
+            </form>
+
+            <!-- Admin Login Form -->
+            <form id="adminLoginForm" class="login-form">
+                <h2>Admin Login</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUsername" placeholder="admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" placeholder="admin123" required>
+                </div>
+                <button type="submit" class="btn-primary">Login as Admin</button>
+                <div id="adminError" class="error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tab switching
+        function showTab(tab) {
+            const studentForm = document.getElementById('studentLoginForm');
+            const adminForm = document.getElementById('adminLoginForm');
+            const tabs = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'student') {
+                studentForm.classList.add('active');
+                adminForm.classList.remove('active');
+                tabs[0].classList.add('active');
+            } else {
+                adminForm.classList.add('active');
+                studentForm.classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        // Student Login
+        document.getElementById('studentLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('studentUsername').value;
+            const password = document.getElementById('studentPassword').value;
+            
+            if (loginStudent(username, password)) {
+                window.location.href = 'student.html';
+            } else {
+                document.getElementById('studentError').textContent = 'Invalid username or password';
+            }
+        });
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (loginAdmin(username, password)) {
+                window.location.href = 'admin.html';
+            } else {
+                document.getElementById('adminError').textContent = 'Invalid admin credentials';
+            }
+        });
+    </script>
+</body>
+</html>

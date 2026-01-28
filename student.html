@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Campus Connect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Campus Connect</h2>
+            <p id="studentNameSidebar"></p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active" onclick="showPage('dashboard')">Dashboard</a>
+            <a href="#" class="nav-link" onclick="showPage('courses')">Courses</a>
+            <a href="#" class="nav-link" onclick="showPage('attendance')">Attendance</a>
+            <a href="#" class="nav-link" onclick="showPage('timetable')">Timetable</a>
+            <a href="#" class="nav-link" onclick="showPage('notices')">Notices</a>
+            <a href="#" class="nav-link" onclick="logout()">Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <button class="hamburger" id="hamburger">☰</button>
+            <h1 id="pageTitle">Dashboard</h1>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page active">
+            <div class="welcome-card">
+                <h2>Welcome, <span id="studentName"></span>!</h2>
+                <p>Semester <span id="studentSemester"></span></p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Overall Attendance</h3>
+                    <div class="stat-value" id="overallAttendance">0%</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Courses</h3>
+                    <div class="stat-value" id="totalCourses">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Classes Today</h3>
+                    <div class="stat-value" id="todayClasses">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Today's Classes</h3>
+                <div id="todayClassesList"></div>
+            </div>
+
+            <div class="card">
+                <h3>Latest Notices</h3>
+                <div id="latestNotices"></div>
+            </div>
+        </div>
+
+        <!-- Courses Page -->
+        <div id="coursesPage" class="page">
+            <div class="card">
+                <h3>My Courses</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Teacher</th>
+                                <th>Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody id="coursesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Page -->
+        <div id="attendancePage" class="page">
+            <div class="card">
+                <h3>My Attendance</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Total Classes</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable Page -->
+        <div id="timetablePage" class="page">
+            <div class="card">
+                <h3>Weekly Timetable</h3>
+                <div class="timetable-grid" id="timetableGrid"></div>
+            </div>
+        </div>
+
+        <!-- Notices Page -->
+        <div id="noticesPage" class="page">
+            <div class="card">
+                <h3>All Notices</h3>
+                <div class="notices-list" id="noticesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Check student auth
+        if (!checkAuth() || getRole() !== 'student') {
+            window.location.href = 'index.html';
+        }
+
+        const currentStudent = getCurrentStudent();
+        if (!currentStudent) {
+            window.location.href = 'index.html';
+        }
+
+        // Display student info
+        document.getElementById('studentName').textContent = currentStudent.name;
+        document.getElementById('studentNameSidebar').textContent = currentStudent.name;
+        document.getElementById('studentSemester').textContent = currentStudent.semester;
+
+        // Load dashboard data
+        loadDashboard(currentStudent);
+        loadStudentCourses(currentStudent);
+        loadStudentAttendance(currentStudent);
+        loadStudentTimetable(currentStudent);
+        loadStudentNotices();
+
+        // Sidebar toggle
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Page navigation
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(page + 'Page').classList.add('active');
+            event.target.classList.add('active');
+            
+            const titles = {
+                dashboard: 'Dashboard',
+                courses: 'My Courses',
+                attendance: 'My Attendance',
+                timetable: 'Timetable',
+                notices: 'Notices'
+            };
+            document.getElementById('pageTitle').textContent = titles[page];
+        }
+    </script>
+</body>
+</html>

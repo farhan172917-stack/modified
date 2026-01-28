@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Campus Connect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin Panel</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active" onclick="showSection('students')">Students</a>
+            <a href="#" class="nav-link" onclick="showSection('courses')">Courses</a>
+            <a href="#" class="nav-link" onclick="showSection('attendance')">Attendance</a>
+            <a href="#" class="nav-link" onclick="showSection('timetable')">Timetable</a>
+            <a href="#" class="nav-link" onclick="showSection('notices')">Notices</a>
+            <a href="#" class="nav-link" onclick="logout()">Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <button class="hamburger" id="hamburger">☰</button>
+            <h1>Campus Connect Admin</h1>
+        </div>
+
+        <!-- Students Section -->
+        <div id="studentsSection" class="content-section active">
+            <div class="section-header">
+                <h2>Manage Students</h2>
+                <button class="btn-primary" onclick="showAddStudentForm()">+ Add Student</button>
+            </div>
+            
+            <div id="addStudentForm" class="form-card" style="display:none;">
+                <h3>Add New Student</h3>
+                <form id="studentForm">
+                    <input type="text" id="studentName" placeholder="Full Name" required>
+                    <input type="text" id="studentUsername" placeholder="Username" required>
+                    <input type="password" id="studentPassword" placeholder="Password" required>
+                    <input type="number" id="studentSemester" placeholder="Semester" min="1" max="8" required>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Add Student</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddStudentForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Semester</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Courses Section -->
+        <div id="coursesSection" class="content-section">
+            <div class="section-header">
+                <h2>Manage Courses</h2>
+                <button class="btn-primary" onclick="showAddCourseForm()">+ Add Course</button>
+            </div>
+            
+            <div id="addCourseForm" class="form-card" style="display:none;">
+                <h3>Add New Course</h3>
+                <form id="courseForm">
+                    <input type="text" id="courseCode" placeholder="Course Code" required>
+                    <input type="text" id="courseName" placeholder="Course Name" required>
+                    <input type="text" id="teacherName" placeholder="Teacher Name" required>
+                    <input type="number" id="courseSemester" placeholder="Semester" min="1" max="8" required>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Add Course</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddCourseForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table id="coursesTable">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Teacher</th>
+                            <th>Semester</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Attendance Section -->
+        <div id="attendanceSection" class="content-section">
+            <div class="section-header">
+                <h2>Mark Attendance</h2>
+            </div>
+            
+            <div class="form-card">
+                <h3>Mark Attendance</h3>
+                <form id="attendanceForm">
+                    <label>Select Student:</label>
+                    <select id="attendanceStudent" required>
+                        <option value="">-- Choose a Student --</option>
+                    </select>
+                    
+                    <label>Select Course:</label>
+                    <select id="attendanceCourse" required>
+                        <option value="">-- Choose a Course --</option>
+                    </select>
+                    
+                    <label>Attendance Status:</label>
+                    <select id="attendanceStatus" required>
+                        <option value="">-- Mark as --</option>
+                        <option value="present">✓ Present</option>
+                        <option value="absent">✗ Absent</option>
+                    </select>
+                    
+                    <button type="submit" class="btn-primary">Mark Attendance</button>
+                </form>
+                <div id="attendanceSuccess" style="color: green; margin-top: 10px; display: none;">
+                    ✓ Attendance marked successfully!
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>Attendance Records</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Total</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable Section -->
+        <div id="timetableSection" class="content-section">
+            <div class="section-header">
+                <h2>Manage Timetable</h2>
+                <button class="btn-primary" onclick="showAddTimetableForm()">+ Add Class</button>
+            </div>
+            
+            <div id="addTimetableForm" class="form-card" style="display:none;">
+                <h3>Add Timetable Entry</h3>
+                <form id="timetableForm">
+                    <select id="timetableDay" required>
+                        <option value="">Select Day</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                    </select>
+                    <input type="time" id="timetableTime" required>
+                    <select id="timetableCourse" required>
+                        <option value="">Select Course</option>
+                    </select>
+                    <input type="number" id="timetableSemester" placeholder="Semester" min="1" max="8" required>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Add Entry</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddTimetableForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetableTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Notices Section -->
+        <div id="noticesSection" class="content-section">
+            <div class="section-header">
+                <h2>Manage Notices</h2>
+                <button class="btn-primary" onclick="showAddNoticeForm()">+ Add Notice</button>
+            </div>
+            
+            <div id="addNoticeForm" class="form-card" style="display:none;">
+                <h3>Add New Notice</h3>
+                <form id="noticeForm">
+                    <input type="text" id="noticeTitle" placeholder="Notice Title" required>
+                    <textarea id="noticeDescription" placeholder="Description" rows="4" required></textarea>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Add Notice</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddNoticeForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="notices-grid" id="noticesGrid"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Check admin auth
+        if (!checkAuth() || getRole() !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // Initialize admin panel
+        loadStudentsTable();
+        loadCoursesTable();
+        loadAttendanceTable();
+        loadTimetableTable();
+        loadNoticesGrid();
+
+        // Sidebar toggle
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Section navigation
+        function showSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(section + 'Section').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Student form handlers
+        function showAddStudentForm() {
+            document.getElementById('addStudentForm').style.display = 'block';
+        }
+        function hideAddStudentForm() {
+            document.getElementById('addStudentForm').style.display = 'none';
+            document.getElementById('studentForm').reset();
+        }
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = {
+                name: document.getElementById('studentName').value,
+                username: document.getElementById('studentUsername').value,
+                password: document.getElementById('studentPassword').value,
+                semester: document.getElementById('studentSemester').value
+            };
+            addStudent(student);
+            hideAddStudentForm();
+            loadStudentsTable();
+        });
+
+        // Course form handlers
+        function showAddCourseForm() {
+            document.getElementById('addCourseForm').style.display = 'block';
+        }
+        function hideAddCourseForm() {
+            document.getElementById('addCourseForm').style.display = 'none';
+            document.getElementById('courseForm').reset();
+        }
+
+        document.getElementById('courseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const course = {
+                code: document.getElementById('courseCode').value,
+                name: document.getElementById('courseName').value,
+                teacher: document.getElementById('teacherName').value,
+                semester: document.getElementById('courseSemester').value
+            };
+            addCourse(course);
+            hideAddCourseForm();
+            loadCoursesTable();
+            populateDropdowns();
+        });
+
+        // Attendance form
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const attendance = {
+                studentId: document.getElementById('attendanceStudent').value,
+                courseId: document.getElementById('attendanceCourse').value,
+                status: document.getElementById('attendanceStatus').value
+            };
+            
+            if (!attendance.studentId || !attendance.courseId || !attendance.status) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            markAttendance(attendance);
+            this.reset();
+            loadAttendanceTable();
+            
+            // Show success message
+            const successMsg = document.getElementById('attendanceSuccess');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        });
+
+        // Timetable form handlers
+        function showAddTimetableForm() {
+            document.getElementById('addTimetableForm').style.display = 'block';
+            populateTimetableCourses();
+        }
+        function hideAddTimetableForm() {
+            document.getElementById('addTimetableForm').style.display = 'none';
+            document.getElementById('timetableForm').reset();
+        }
+
+        document.getElementById('timetableForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const entry = {
+                day: document.getElementById('timetableDay').value,
+                time: document.getElementById('timetableTime').value,
+                courseId: document.getElementById('timetableCourse').value,
+                semester: document.getElementById('timetableSemester').value
+            };
+            addTimetableEntry(entry);
+            hideAddTimetableForm();
+            loadTimetableTable();
+        });
+
+        // Notice form handlers
+        function showAddNoticeForm() {
+            document.getElementById('addNoticeForm').style.display = 'block';
+        }
+        function hideAddNoticeForm() {
+            document.getElementById('addNoticeForm').style.display = 'none';
+            document.getElementById('noticeForm').reset();
+        }
+
+        document.getElementById('noticeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const notice = {
+                title: document.getElementById('noticeTitle').value,
+                description: document.getElementById('noticeDescription').value
+            };
+            addNotice(notice);
+            hideAddNoticeForm();
+            loadNoticesGrid();
+        });
+
+        // Populate dropdowns
+        populateDropdowns();
+    </script>
+</body>
+</html>
